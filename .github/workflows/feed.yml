@@ -18,8 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node --test
-      - run: node build.mjs docs/heureka.xml
-      # Commit zároveň drží plánované spouštění při životě (GitHub ho po 60 dnech bez aktivity vypíná).
+      - run: node build.mjs docs/heureka.xml && date -u +%F > docs/updated.txt
+      # Datum v updated.txt zaručí aspoň jeden commit denně: GitHub plánované běhy po 60 dnech bez aktivity vypíná.
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
