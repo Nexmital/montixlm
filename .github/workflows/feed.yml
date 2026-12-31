@@ -1,0 +1,26 @@
+name: Heureka feed
+on:
+  schedule: [{ cron: '17 3,7,11,15,19 * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['*.mjs', '.github/workflows/feed.yml'] }
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: feed }
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test
+      - run: node build.mjs docs/heureka.xml
+      # Commit zároveň drží plánované spouštění při životě (GitHub ho po 60 dnech bez aktivity vypíná).
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs && (git diff --cached --quiet || (git commit -m 'Aktualizace feedu' && git push))
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: docs }
+      - id: pages
+        uses: actions/deploy-pages@v4
