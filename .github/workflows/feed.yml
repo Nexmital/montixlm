@@ -10,7 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
     steps:
-      - uses: actions/checkout@v4
+      # Repozitář používá SHA-256, se kterým si actions/checkout neporadí, proto obyčejný git clone.
+      - run: |
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/$GITHUB_REPOSITORY" .
+        env: { GH_TOKEN: '${{ github.token }}' }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node --test
@@ -20,6 +24,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add docs && (git diff --cached --quiet || (git commit -m 'Aktualizace feedu' && git push))
+        env: { GH_TOKEN: '${{ github.token }}' }
       - uses: actions/upload-pages-artifact@v3
         with: { path: docs }
       - id: pages
