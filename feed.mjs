@@ -1,4 +1,4 @@
-import { SHOP, EXCLUDE_TAGS, SHIPPING, DELIVERY_WORKDAYS, BRANDS, CATEGORY_RULES } from './config.mjs';
+import { SHOP, EXCLUDE_TAGS, SHIPPING, DISPATCH_WORKDAYS, BRANDS, CATEGORY_RULES } from './config.mjs';
 
 export const esc = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -37,10 +37,12 @@ export function items(products, barcodes = {}) {
     const cat = category(p.product_type, p.title);
     if (!cat) { skipped.push(`BEZ KATEGORIE (${p.product_type}): ${p.title}`); continue; }
     const multi = p.variants.length > 1;
-    const days = calendarDays(DELIVERY_WORKDAYS[p.vendor] ?? DELIVERY_WORKDAYS.default);
+    const days = calendarDays(DISPATCH_WORKDAYS[p.vendor] ?? DISPATCH_WORKDAYS.default);
     for (const v of live) {
       const params = p.options.map((o, i) => [o.name, v[`option${i + 1}`]]).filter(([n, x]) => n !== 'Title' && x);
       let name = p.title.replace(/®/g, '');
+      const brand = BRANDS[p.vendor] ?? p.vendor;       // Heureka vyžaduje výrobce v názvu
+      if (!name.toLowerCase().includes(brand.toLowerCase())) name = `${brand} ${brand.startsWith("Montessori") ? name.replace(/^Montessori /, "") : name}`;
       if (multi) name = name.replace(/,? 3 velikosti/, '').replace(/ \(velikost S a M\)/, '') + ' – ' + params.map(x => x[1]).join(', ');
       const main = (v.featured_image ?? p.images[0])?.src;
       const price = Number(v.price);
@@ -48,7 +50,7 @@ export function items(products, barcodes = {}) {
         ITEM_ID: v.id, PRODUCTNAME: name.replace(/\s+/g, ' ').trim(), DESCRIPTION: text(p.body_html),
         URL: `${SHOP}/products/${p.handle}` + (multi ? `?variant=${v.id}` : ''),
         IMGURL: main, IMGURL_ALTERNATIVE: p.images.map(i => i.src).filter(s => s !== main).slice(0, 10),
-        PRICE_VAT: price, VAT: 21, MANUFACTURER: BRANDS[p.vendor] ?? p.vendor, CATEGORYTEXT: 'Heureka.cz | ' + cat,
+        PRICE_VAT: price, VAT: 21, MANUFACTURER: brand, CATEGORYTEXT: 'Heureka.cz | ' + cat,
         EAN: ean13(barcodes[v.id]), DELIVERY_DATE: days, ITEMGROUP_ID: multi ? p.id : null, PARAM: params,
         DELIVERY: { id: SHIPPING.id, price: price >= SHIPPING.freeFrom ? 0 : SHIPPING.price },
       });

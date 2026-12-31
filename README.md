@@ -3,7 +3,7 @@
 Každý den pětkrát načte veřejná data obchodu, vytvoří `docs/heureka.xml` a zveřejní ho přes GitHub Pages.
 Bez klíčů a bez nákupních cen: vše v tomto repozitáři je veřejné.
 
-- `config.mjs`: vyloučené štítky, doprava, dodací lhůty podle značky, kategorie Heureky
+- `config.mjs`: vyloučené štítky, doprava, dny do odeslání podle značky, kategorie Heureky
 - `feed.mjs`: převod produktů na položky a kontrola podle https://heureka.github.io/xml-feed-specs
 - `build.mjs`: stažení dat a zápis (`node build.mjs`)
 - `node --test`: testy

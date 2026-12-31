@@ -3,12 +3,13 @@ export const SHOP = 'https://montivive.cz';
 export const EXCLUDE_TAGS = ['no-ads'];
 export const SHIPPING = { id: 'DPD', price: 149, freeFrom: 2999 };
 
-// Doručení v pracovních dnech, horní hranice z webu (theme: snippets/mv-cart-delivery.liquid).
-export const DELIVERY_WORKDAYS = {
-  default: 8,
-  'MeowBaby': 30, 'bees&blooms': 30,
-  'Tipi.tu': 15, 'OakHill': 15, 'One Little Pine': 15,
-  'moi mili': 10, 'Ewart Woods': 10, 'Plush Nest': 10,
+// Heureka chce v DELIVERY_DATE dny od zaplacení do ODESLÁNÍ, ne do doručení
+// (https://sluzby.heureka.cz/napoveda/xml-feed/). Zde pracovní dny, horní hranice podle dodavatele.
+export const DISPATCH_WORKDAYS = {
+  default: 5,
+  'MeowBaby': 28, 'bees&blooms': 28,
+  'Plush Nest': 14,
+  'Tipi.tu': 10, 'OakHill': 10, 'One Little Pine': 10, 'moi mili': 10,
 };
 
 export const BRANDS = { 'IGLU': 'IGLU Soft Play', 'IGLU Soft': 'IGLU Soft Play' };

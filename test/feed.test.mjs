@@ -31,4 +31,11 @@ test('kategorie a dny', () => {
   assert.equal(category('Neznámý', 'x'), null);
   assert.equal(calendarDays(8), 12);
 });
+test('výrobce v názvu jen jednou, dny do odeslání', () => {
+  const { out } = items([p({ vendor: 'Ette Tete', title: 'TULLA židle' }), p({ vendor: 'MeowBaby', title: 'MeowBaby® Pohovka' })]);
+  assert.equal(out[0].PRODUCTNAME, 'Ette Tete TULLA židle');
+  assert.equal(out[0].DELIVERY_DATE, 7);
+  assert.equal(out[1].PRODUCTNAME, 'MeowBaby Pohovka');
+  assert.equal(out[1].DELIVERY_DATE, 40);
+});
 test('chyby se poznají', () => { const { out } = items([p(), p()]); assert.ok(validate(out).some(e => /duplicitní/.test(e.m))); });
