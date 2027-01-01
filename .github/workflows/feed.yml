@@ -2,12 +2,14 @@ name: Heureka feed
 on:
   schedule: [{ cron: '23 */2 * * *' }]
   workflow_dispatch:
+    inputs:
+      chain: { type: boolean, default: false, description: 'Po dokončení počkat a spustit další běh' }
   push: { branches: [main], paths: ['*.mjs', '.github/workflows/feed.yml'] }
 permissions: { contents: write, pages: write, id-token: write }
-concurrency: { group: feed }
 jobs:
   feed:
     runs-on: ubuntu-latest
+    concurrency: { group: feed }
     environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
     steps:
       # Repozitář používá SHA-256, se kterým si actions/checkout neporadí, proto obyčejný git clone.
@@ -30,3 +32,19 @@ jobs:
       - id: pages
         uses: actions/deploy-pages@v4
         with: { artifact_name: 'pages-${{ github.run_attempt }}' }
+  # Záloha za plán GitHubu: prostředí "pause" má časovač 120 minut, pak se spustí další běh.
+  # Bez časovače by se běhy točily dokola, proto kontrola, že uběhla aspoň hodina.
+  next:
+    needs: feed
+    if: ${{ !cancelled() && inputs.chain }}
+    runs-on: ubuntu-latest
+    environment: pause
+    concurrency: { group: chain, cancel-in-progress: true }
+    permissions: { actions: write }
+    steps:
+      - run: |
+          start=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          age=$(( $(date +%s) - $(date -d "$start" +%s) ))
+          [ "$age" -ge 3600 ] || { echo "::error::Časovač v prostředí pause chybí (uběhlo $age s)"; exit 1; }
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/feed.yml/dispatches" -f ref=main -F 'inputs[chain]=true'
+        env: { GH_TOKEN: '${{ github.token }}' }
